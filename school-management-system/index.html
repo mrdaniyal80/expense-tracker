@@ -16,13 +16,20 @@ table{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}th,td{b
 .pal.onP{background:#22c55e;color:#fff}.pal.onA{background:#ef4444;color:#fff}.pal.onL{background:#eab308;color:#fff}
 .del{background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:6px 10px;cursor:pointer}
 footer{text-align:center;opacity:.8;margin-top:20px}
+button,input,.stat{transition:transform .25s ease,box-shadow .25s ease}
+button:hover{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+input:hover,input:focus{transform:scale(1.04)}
+.stat:hover{transform:translateY(-4px) scale(1.04)}
+.classes button:hover{transform:scale(1.12)}
+tr{transition:background .2s ease}tr:hover{background:#eff6ff}
+@media print{body{background:#fff;color:#000}.classes,.btn,input,footer,header p{display:none!important}.card{box-shadow:none}}
 </style></head><body><div class="wrap">
 <header><h1>🏫 School Management System</h1><p>Real-time attendance, fees and student management • By Muhammad Daniyal, BS Software Engineering (6th Semester)</p></header>
 <div class="stats"><div class="stat">Total Students<b id="stS">0</b></div><div class="stat">Teachers<b id="stT">0</b></div><div class="stat">Present Today<b id="stP">0</b></div><div class="stat">Fees Collected<b id="stF">Rs 0</b></div></div>
 <div class="card"><div class="classes" id="classes"></div><h3 id="clsTitle"></h3>
 <button class="btn" onclick="moveMonth(-1)">◀ Pichla Mahina</button> <b id="monthLabel"></b> <button class="btn" onclick="moveMonth(1)">Agla Mahina ▶</button><br><br>
 <input id="n" placeholder="Student name"><input id="roll" placeholder="Roll no"><input id="f" type="number" placeholder="Monthly fee"><button class="btn" onclick="addStudent()">+ Add Student</button>
-<input id="search" placeholder="Search student..." oninput="render()">
+<input id="search" placeholder="Search by name or registration / roll no..." oninput="render()" style="width:320px"> <button class="btn" onclick="downloadAll()">⬇ Excel Sheet Download</button> <button class="btn" onclick="window.print()">🖨 Print</button>
 <div id="tableWrap"></div></div>
 <div class="card"><h3>Teachers</h3><input id="tn" placeholder="Teacher name"><input id="ts" placeholder="Subject"><button class="btn" onclick="addTeacher()">+ Add Teacher</button><div id="tList"></div></div>
 <footer>WebBanao by Dani • Data is saved safely in this browser</footer></div>
@@ -36,7 +43,7 @@ function counts(s,scope){let p=0,a=0,l=0;Object.keys(s.att||{}).forEach(k=>{if(s
 function render(){
  classes.innerHTML=Array.from({length:10},(_,i)=>String(i+1)).map(c=>`<button class="${c===activeClass?'active':''}" onclick="activeClass='${c}';render()">Class ${c}</button>`).join('');
  clsTitle.textContent='Class '+activeClass+' Students';monthLabel.textContent=MONTHS[month]+' '+year;
- let q=search.value.toLowerCase(),list=students.map((s,i)=>({...s,i})).filter(s=>s.cls===activeClass&&s.name.toLowerCase().includes(q));
+ let q=search.value.toLowerCase().trim(),list=students.map((s,i)=>({...s,i})).filter(s=>q?(s.name.toLowerCase().includes(q)||String(s.roll||'').toLowerCase().includes(q)):(s.cls===activeClass));
  let days=new Date(year,month+1,0).getDate();
  let h='<table><tr><th>Student</th><th>Roll</th><th>Month P/A/L</th><th>Year P/A/L</th>';
  for(let d=1;d<=days;d++)h+='<th>'+d+'</th>';
@@ -44,9 +51,9 @@ function render(){
  list.forEach(s=>{let mc=counts(s,'month'),yc=counts(s,'year'),att=(s.att||{})[key()]||{};
   h+=`<tr><td><b>${s.name}</b></td><td>${s.roll||'-'}</td><td>P ${mc.p}<br>A ${mc.a}<br>L ${mc.l}</td><td>P ${yc.p}<br>A ${yc.a}<br>L ${yc.l}</td>`;
   for(let d=1;d<=days;d++){let v=att[d]||'';h+='<td>'+['P','A','L'].map(x=>`<button class="pal ${v===x?'on'+x:''}" onclick="setAtt(${s.i},${d},'${x}')">${x}</button>`).join('')+'</td>'}
-  h+=`<td>Rs ${s.fee}<br>${s.paid?'✅ Paid':'Unpaid'}<br><button class="btn" onclick="students[${s.i}].paid=!students[${s.i}].paid;render()">Fee</button></td><td><button class="del" onclick="students.splice(${s.i},1);render()">Delete</button></td></tr>`});
+  h+=`<td>Rs ${s.fee}<br>${s.paid?'✅ Paid':'Unpaid'}<br><button class="btn" onclick="students[${s.i}].paid=!students[${s.i}].paid;render()">Fee</button></td><td><button class="btn" onclick="reportStudent(${s.i})">📄 Report Excel</button><br><button class="del" onclick="students.splice(${s.i},1);render()">Delete</button></td></tr>`});
  tableWrap.innerHTML=h+'</table>';
- tList.innerHTML=teachers.length?'<table><tr><th>Teacher</th><th>Subject</th><th></th></tr>'+teachers.map((t,i)=>`<tr><td>${t.name}</td><td>${t.sub}</td><td><button class="del" onclick="teachers.splice(${i},1);render()">Delete</button></td></tr>`).join('')+'</table>':'<p>No teachers yet.</p>';
+ let tq=search.value.toLowerCase().trim(),tlist=teachers.map((t,i)=>({...t,i})).filter(t=>!tq||t.name.toLowerCase().includes(tq));tList.innerHTML=tlist.length?'<table><tr><th>Teacher</th><th>Subject</th><th></th></tr>'+tlist.map(t=>`<tr><td>${t.name}</td><td>${t.sub}</td><td><button class="btn" onclick="reportTeacher(${t.i})">📄 Report Excel</button> <button class="del" onclick="teachers.splice(${t.i},1);render()">Delete</button></td></tr>`).join('')+'</table>':'<p>No teachers yet.</p>';
  let today=new Date(),tk=today.getFullYear()+'-'+today.getMonth(),td=today.getDate();
  stS.textContent=students.length;stT.textContent=teachers.length;
  stP.textContent=students.filter(s=>((s.att||{})[tk]||{})[td]==='P').length;
@@ -57,5 +64,9 @@ function addStudent(){if(!n.value.trim())return alert('Student name likhein');st
 function addTeacher(){if(!tn.value.trim())return alert('Teacher name likhein');teachers.push({name:tn.value.trim(),sub:ts.value});tn.value='';ts.value='';render()}
 function setAtt(i,d,v){let s=students[i];s.att=s.att||{};s.att[key()]=s.att[key()]||{};if(s.att[key()][d]===v)delete s.att[key()][d];else s.att[key()][d]=v;render()}
 function moveMonth(x){month+=x;if(month<0){month=11;year--}if(month>11){month=0;year++}render()}
+function csvDownload(name,rows){let csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click()}
+function reportStudent(i){let s=students[i],yc=counts(s,'year');let rows=[['School Management System - Student Report'],['Name',s.name],['Registration / Roll No',s.roll||''],['Class',s.cls],['Monthly Fee','Rs '+s.fee],['Fee Status',s.paid?'Paid':'Unpaid'],[],['Year Attendance','Present','Absent','Leave'],[year,yc.p,yc.a,yc.l],[],['Month','Present','Absent','Leave']];for(let m=0;m<12;m++){let oldM=month,oldY=year;month=m;let c=counts(s,'month');month=oldM;rows.push([MONTHS[m],c.p,c.a,c.l])}rows.push([],['Performance Summary'],['Total Present',yc.p],['Total Absent',yc.a],['Total Leave',yc.l],['Attendance %',(yc.p+yc.a+yc.l)?Math.round(yc.p/(yc.p+yc.a+yc.l)*100)+'%':'-']);csvDownload(s.name.replace(/\s+/g,'-')+'-report.csv',rows)}
+function reportTeacher(i){let t=teachers[i];csvDownload(t.name.replace(/\s+/g,'-')+'-teacher-report.csv',[['School Management System - Teacher Report'],['Name',t.name],['Subject',t.sub],['Year',year]])}
+function downloadAll(){let rows=[['Name','Registration / Roll No','Class','Fee','Fee Status','Year Present','Year Absent','Year Leave']];students.forEach(s=>{let c=counts(s,'year');rows.push([s.name,s.roll||'',s.cls,s.fee,s.paid?'Paid':'Unpaid',c.p,c.a,c.l])});csvDownload('school-students-'+year+'.csv',rows)}
 render();
 </script></body></html>
