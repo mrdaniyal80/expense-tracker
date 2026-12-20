@@ -1,1 +1,61 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>School Management System</title><style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#0f172a;color:#fff;margin:0;padding:20px}.wrap{max-width:900px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat,.card{background:#1e293b;padding:18px;border-radius:14px;margin:10px 0}.stat b{font-size:28px}input,select,button{padding:10px;margin:5px;border-radius:8px;border:none}button{background:#2563eb;color:#fff;cursor:pointer;font-weight:bold}.del{background:#ef4444}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}</style></head><body><div class="wrap"><h1>🏫 School Management System</h1><p>By Muhammad Daniyal • BS Software Engineering (6th Semester)</p><div class="grid"><div class="stat">Students<br><b id="sCount">0</b></div><div class="stat">Teachers<br><b id="tCount">0</b></div><div class="stat">Present Today<br><b id="pCount">0</b></div><div class="stat">Fees Collected<br><b id="fCount">Rs 0</b></div></div><div class="card"><h3>Add Student</h3><input id="sName" placeholder="Student name"><input id="sClass" placeholder="Class e.g. 10-A"><input id="sRoll" placeholder="Roll no"><input id="sFee" type="number" placeholder="Fee amount"><button onclick="addStudent()">Add Student</button><input id="search" placeholder="Search student..." oninput="render()"><table><tr><th>Name</th><th>Class</th><th>Roll</th><th>Attendance</th><th>Fee</th><th></th></tr><tbody id="sList"></tbody></table></div><div class="card"><h3>Add Teacher</h3><input id="tName" placeholder="Teacher name"><input id="tSub" placeholder="Subject"><button onclick="addTeacher()">Add Teacher</button><table><tr><th>Name</th><th>Subject</th><th></th></tr><tbody id="tList"></tbody></table></div></div><script>let students=JSON.parse(localStorage.getItem('sms_students')||'[]'),teachers=JSON.parse(localStorage.getItem('sms_teachers')||'[]');function save(){localStorage.setItem('sms_students',JSON.stringify(students));localStorage.setItem('sms_teachers',JSON.stringify(teachers))}function render(){let q=document.getElementById('search').value.toLowerCase();document.getElementById('sList').innerHTML=students.map((s,i)=>s.name.toLowerCase().includes(q)?`<tr><td>${s.name}</td><td>${s.cls}</td><td>${s.roll}</td><td><button onclick="att(${i})">${s.present?'✅ Present':'Mark Present'}</button></td><td><button onclick="fee(${i})">${s.paid?'✅ Paid Rs '+s.fee:'Pay Rs '+s.fee}</button></td><td><button class="del" onclick="delS(${i})">X</button></td></tr>`:'').join('');document.getElementById('tList').innerHTML=teachers.map((t,i)=>`<tr><td>${t.name}</td><td>${t.sub}</td><td><button class="del" onclick="delT(${i})">X</button></td></tr>`).join('');sCount.textContent=students.length;tCount.textContent=teachers.length;pCount.textContent=students.filter(s=>s.present).length;fCount.textContent='Rs '+students.filter(s=>s.paid).reduce((a,s)=>a+s.fee,0);save()}function addStudent(){let n=sName.value,c=sClass.value,r=sRoll.value,f=+sFee.value;if(!n||!c)return alert('Name aur class likhein');students.push({name:n,cls:c,roll:r,fee:f,present:false,paid:false});render()}function addTeacher(){if(!tName.value)return alert('Teacher name likhein');teachers.push({name:tName.value,sub:tSub.value});render()}function att(i){students[i].present=!students[i].present;render()}function fee(i){students[i].paid=!students[i].paid;render()}function delS(i){students.splice(i,1);render()}function delT(i){teachers.splice(i,1);render()}render()</script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>School Management System</title>
+<style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',Arial,sans-serif;margin:0;min-height:100vh;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);color:#fff;padding:24px}
+.wrap{max-width:1100px;margin:auto}header{text-align:center;margin-bottom:20px}header h1{margin:0;font-size:36px}header p{opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}
+.stat{background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.stat b{font-size:30px;display:block}
+.card{background:rgba(255,255,255,.96);color:#1e293b;border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 12px 32px rgba(0,0,0,.3);overflow-x:auto}
+.classes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.classes button{padding:10px 16px;border:none;border-radius:999px;background:#e2e8f0;cursor:pointer;font-weight:bold}
+.classes button.active{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+input{padding:11px;margin:5px;border-radius:10px;border:1px solid #cbd5e1}
+.btn{padding:11px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:bold;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px}th,td{border:1px solid #e2e8f0;padding:7px;text-align:center}th{background:#eff6ff}
+.pal{width:26px;height:26px;margin:1px;border:none;border-radius:7px;cursor:pointer;font-weight:bold;background:#f1f5f9}
+.pal.onP{background:#22c55e;color:#fff}.pal.onA{background:#ef4444;color:#fff}.pal.onL{background:#eab308;color:#fff}
+.del{background:#fee2e2;color:#b91c1c;border:none;border-radius:8px;padding:6px 10px;cursor:pointer}
+footer{text-align:center;opacity:.8;margin-top:20px}
+</style></head><body><div class="wrap">
+<header><h1>🏫 School Management System</h1><p>Real-time attendance, fees and student management • By Muhammad Daniyal, BS Software Engineering (6th Semester)</p></header>
+<div class="stats"><div class="stat">Total Students<b id="stS">0</b></div><div class="stat">Teachers<b id="stT">0</b></div><div class="stat">Present Today<b id="stP">0</b></div><div class="stat">Fees Collected<b id="stF">Rs 0</b></div></div>
+<div class="card"><div class="classes" id="classes"></div><h3 id="clsTitle"></h3>
+<button class="btn" onclick="moveMonth(-1)">◀ Pichla Mahina</button> <b id="monthLabel"></b> <button class="btn" onclick="moveMonth(1)">Agla Mahina ▶</button><br><br>
+<input id="n" placeholder="Student name"><input id="roll" placeholder="Roll no"><input id="f" type="number" placeholder="Monthly fee"><button class="btn" onclick="addStudent()">+ Add Student</button>
+<input id="search" placeholder="Search student..." oninput="render()">
+<div id="tableWrap"></div></div>
+<div class="card"><h3>Teachers</h3><input id="tn" placeholder="Teacher name"><input id="ts" placeholder="Subject"><button class="btn" onclick="addTeacher()">+ Add Teacher</button><div id="tList"></div></div>
+<footer>WebBanao by Dani • Data is saved safely in this browser</footer></div>
+<script>
+let students=JSON.parse(localStorage.getItem('sms2_students')||'[]'),teachers=JSON.parse(localStorage.getItem('sms2_teachers')||'[]');
+let activeClass='1',month=new Date().getMonth(),year=new Date().getFullYear();
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function key(){return year+'-'+month}
+function save(){localStorage.setItem('sms2_students',JSON.stringify(students));localStorage.setItem('sms2_teachers',JSON.stringify(teachers))}
+function counts(s,scope){let p=0,a=0,l=0;Object.keys(s.att||{}).forEach(k=>{if(scope==='month'&&k!==key())return;if(scope==='year'&&!k.startsWith(year+'-'))return;Object.values(s.att[k]).forEach(v=>{if(v==='P')p++;if(v==='A')a++;if(v==='L')l++})});return{p,a,l}}
+function render(){
+ classes.innerHTML=Array.from({length:10},(_,i)=>String(i+1)).map(c=>`<button class="${c===activeClass?'active':''}" onclick="activeClass='${c}';render()">Class ${c}</button>`).join('');
+ clsTitle.textContent='Class '+activeClass+' Students';monthLabel.textContent=MONTHS[month]+' '+year;
+ let q=search.value.toLowerCase(),list=students.map((s,i)=>({...s,i})).filter(s=>s.cls===activeClass&&s.name.toLowerCase().includes(q));
+ let days=new Date(year,month+1,0).getDate();
+ let h='<table><tr><th>Student</th><th>Roll</th><th>Month P/A/L</th><th>Year P/A/L</th>';
+ for(let d=1;d<=days;d++)h+='<th>'+d+'</th>';
+ h+='<th>Fee</th><th></th></tr>';
+ list.forEach(s=>{let mc=counts(s,'month'),yc=counts(s,'year'),att=(s.att||{})[key()]||{};
+  h+=`<tr><td><b>${s.name}</b></td><td>${s.roll||'-'}</td><td>P ${mc.p}<br>A ${mc.a}<br>L ${mc.l}</td><td>P ${yc.p}<br>A ${yc.a}<br>L ${yc.l}</td>`;
+  for(let d=1;d<=days;d++){let v=att[d]||'';h+='<td>'+['P','A','L'].map(x=>`<button class="pal ${v===x?'on'+x:''}" onclick="setAtt(${s.i},${d},'${x}')">${x}</button>`).join('')+'</td>'}
+  h+=`<td>Rs ${s.fee}<br>${s.paid?'✅ Paid':'Unpaid'}<br><button class="btn" onclick="students[${s.i}].paid=!students[${s.i}].paid;render()">Fee</button></td><td><button class="del" onclick="students.splice(${s.i},1);render()">Delete</button></td></tr>`});
+ tableWrap.innerHTML=h+'</table>';
+ tList.innerHTML=teachers.length?'<table><tr><th>Teacher</th><th>Subject</th><th></th></tr>'+teachers.map((t,i)=>`<tr><td>${t.name}</td><td>${t.sub}</td><td><button class="del" onclick="teachers.splice(${i},1);render()">Delete</button></td></tr>`).join('')+'</table>':'<p>No teachers yet.</p>';
+ let today=new Date(),tk=today.getFullYear()+'-'+today.getMonth(),td=today.getDate();
+ stS.textContent=students.length;stT.textContent=teachers.length;
+ stP.textContent=students.filter(s=>((s.att||{})[tk]||{})[td]==='P').length;
+ stF.textContent='Rs '+students.filter(s=>s.paid).reduce((a,s)=>a+s.fee,0);
+ save();
+}
+function addStudent(){if(!n.value.trim())return alert('Student name likhein');students.push({name:n.value.trim(),roll:roll.value,cls:activeClass,fee:+f.value||0,paid:false,att:{}});n.value='';roll.value='';f.value='';render()}
+function addTeacher(){if(!tn.value.trim())return alert('Teacher name likhein');teachers.push({name:tn.value.trim(),sub:ts.value});tn.value='';ts.value='';render()}
+function setAtt(i,d,v){let s=students[i];s.att=s.att||{};s.att[key()]=s.att[key()]||{};if(s.att[key()][d]===v)delete s.att[key()][d];else s.att[key()][d]=v;render()}
+function moveMonth(x){month+=x;if(month<0){month=11;year--}if(month>11){month=0;year++}render()}
+render();
+</script></body></html>
